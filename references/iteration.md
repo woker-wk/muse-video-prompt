@@ -27,6 +27,18 @@
 | 画面太满、主体被裁掉 | 构图和运镜不明确 | 写清主体位置、景别和构图点，运镜幅度减小 | `Medium-wide shot, the woman centered on the right third, the empty road on the left.` |
 | 音乐缺失或多余 | 声音指令不清或互相矛盾 | 明确写出 `no music` 或具体音乐进入点 | `No music. A single low cello note enters at the 6-second mark.` |
 | 镜头中途变白天/变天气 | 时间与光线状态未锁定 | 在连续性段锁时间、主光和色温 | `Night throughout; cold blue street light and warm amber shop light only.` |
+| 图生视频把原图重画了 | 重新描述整张图，或没有限定可动区域 | 删除重复描述，只写运动与变化；锁构图和背景 | `Preserve the face, composition, and background layout exactly. Only the curtain and steam move.` |
+| 首尾帧之间瞬移/跳变 | 缺少中间轨迹，或端点画面被改写 | 写出起点 → 连续动作/接触点 → 终点的路径，锁两端共有锚点 | `The hand lifts the cover continuously; the page turns once and settles before the leaf lands.` |
+| 标签被当成台词念出 | 标签与对白没有分开写 | 标签用 `the label reads "..."`，对白只放进 `Audio:`，并写明无旁白 | `The label reads "LUMEN"; no voiceover and no dialogue.` |
+
+## I2V / 首尾帧专项检查
+
+1. **参考图角色**：是首帧、尾帧、角色参考、产品参考还是风格参考？角色混用会导致重画或构图漂移。
+2. **保持区**：脸、发型、服装、产品几何、标签、背景布局与光线，哪些必须逐像素保持？
+3. **允许变化区**：只列出会动的物件或区域，用 `Only ... moves`；不要把镜头大运动写进活动区。
+4. **动作轨迹**：首尾帧之间是否有连续的接触点、方向和速度变化？如果中间会凭空出现物件，改成分步入画或删掉。
+5. **端点对齐**：最后状态是否能从动作自然到达？必要时在尾帧描述里写清位置关系和光照。
+6. **画幅与稳定**：需要极慢运镜还是锁定机位？优先减少运镜，先保证主体和构图稳定。
 
 ## 单变量测试顺序
 
@@ -104,13 +116,27 @@ She looks toward the window and says "雨停了，我们走吧。" in a quiet vo
 ## 返工输出格式
 
 ````markdown
-修改后的提示词
+修改后的提示词（v2）
 ```text
 <完整、可直接粘贴的提示词>
 ```
 
 改动说明
-- 改了：<变量>
-- 原因：<对应症状>
+- 只改了：<一个主要变量>
+- 原因：<对应症状与质检最低项>
 - 预期：<画面/声音上应看到的变化>
+- 保持固定：<未改的时长、画幅、运镜或声音设定>
 ````
+
+## A/B 记录卡
+
+```text
+版本：v1 → v2
+只改的变量：<动作 / 运镜 / 主体数量 / 声音 / 风格 / 约束>
+保持不变：<时长、画幅、模型、种子或入口设置>
+改动前：<实际现象与质检分 X/10>
+改动后：<实际现象与质检分 Y/10>
+结论：<保留 / 回退 / 再测一次>
+```
+
+更完整的评分标准与严重失败项见 `references/qa-rubric.md`；跨镜头锚点见 `references/continuity-ledger.md`。

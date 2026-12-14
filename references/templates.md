@@ -161,3 +161,35 @@ Create an [时长]-second [画幅] authentic handheld UGC-style video shot in [�
 ```text
 Create an 8-second 9:16 authentic handheld UGC-style video in a bright, lived-in kitchen. A woman in her early thirties with a messy bun, a faded grey hoodie, and no visible makeup sits at a wooden table, holding a small white ceramic mug in both hands. She looks into the lens and says "我本来只想要一杯热茶，结果它让我把明天的计划写完了。" in a warm, slightly amused voice at a natural pace. She takes a small sip, lowers the mug, and gives a small satisfied nod. Camera: phone-style selfie framing at arm's length, slight natural hand shake, no cuts. Light: soft morning window light from camera left, a few crumbs and an open notebook on the table. Audio: the Chinese line clear and close, gentle room tone, a soft sip, a tiny clink as the mug meets the table; no music. Continuity: same woman, hoodie, mug, notebook, and kitchen background. Avoid: beauty-filter skin, studio lighting, changing clothes, extra dialogue, on-screen text, cuts, warped mug handle.
 ```
+
+## 9. 首尾帧过渡（8 秒，入口支持首尾帧输入时）
+
+**适用**：用户同时提供首帧和尾帧，需要补完整中间动作、形变或光线变化；只写“怎么从起点到终点”，不重写两端。
+
+**骨架**
+
+```text
+Animate from the provided first frame to the provided last frame in one continuous [时长]-second [画幅] [媒介] shot. Start from [首帧状态]; [连续动作与中间状态，写清轨迹、速度变化和接触点]; end on [尾帧状态]. Preserve [身份/服装/产品几何/背景布局/文字] exactly. Only [允许变化的区域或物件] changes. Camera: [固定机位或一个幅度很小的运镜]. Light and color: [主光方向与色彩如何保持连续或变化]. Audio: [环境声 + 与动作同步的拟音 + 无音乐/音乐]. Continuity: [两端共有的关键锚点与对齐方式]. Avoid: [跳切、瞬移、主体变形、标签错字、背景重绘、多余肢体、水印].
+```
+
+**成品示例**
+
+```text
+Animate from the provided first frame to the provided last frame in one continuous 8-second 16:9 photorealistic tabletop shot. Start from a closed dark green cloth-bound book resting on a pale oak table, its cover facing up. A hand enters from the upper right, opens the cover, turns one page to the right, and a single dried red maple leaf falls from between the pages, settling on the right-hand page; end on the open book with the leaf resting in that exact position. Preserve the book cover, table grain, overhead window light, and the background layout exactly. Only the hand, turning page, and falling leaf move. Camera: a locked-off high-angle close-up, keeping the book centered. Light and color: soft cool morning window light from the upper left, muted green cover and warm amber page edges. Audio: quiet room tone, a dry page rustle, a faint papery touch as the leaf lands; no music, no voice. Continuity: same book position, table grain, page count, and leaf shape from start to finish. Avoid: jump cuts, sudden book movement, warped book shape, extra hands, duplicate leaves, changed tabletop.
+```
+
+## 10. 美食 / ASMR 微距（8–10 秒）
+
+**适用**：食物、饮品、甜品、烹饪过程；靠微距材质、缓慢物理变化和同步拟音，不需要人物或对白。
+
+**骨架**
+
+```text
+Create a [时长]-second [画幅] macro food film of [食物，精确数量] on [台面/器皿]. [主体位置与初始状态]. [缓慢的物理变化：倾倒、融化、冒泡、酥脆断裂、蒸汽上升，写出接触与结果]. Camera: [固定机位或一个极慢运镜，保持食物在构图点]. Light and color: [侧逆光 + 材质反光 + 色彩]. Audio: [与动作同步的 ASMR 拟音 + 环境底噪 + 无音乐/轻音乐 + 无对白]. Continuity: keep [食物数量、形状、器皿、台面、标签] unchanged. Avoid: [多余手/餐具、食物变形、碎屑乱飞、热汽遮住主体、标签错字、水印、额外文字].
+```
+
+**成品示例**
+
+```text
+Create an 8-second 9:16 macro food film of exactly three golden pancakes stacked on a dark slate plate. A wooden honey dipper enters from the top edge and slowly tilts; a glossy stream of honey falls onto the top pancake, pools in the center, and drips down the front edge. A small pat of butter on top softens and begins to slide; steam rises in thin wisps. Camera: a slow, steady push-in from a 45-degree angle, keeping the pancake stack centered. Light and color: warm backlight from the upper right, soft fill from the left, amber honey and golden-brown pancake crust, clean specular highlights. Audio: a low sizzle, the soft syrupy pour synced to the stream, one tiny drip on the plate, quiet room tone; no music, no voice. Continuity: keep exactly one plate, three pancakes, one butter pat, and the same stack position throughout. Avoid: extra hands, extra pancakes, food morphing, crumbs flying, label text, watermarks.
+```

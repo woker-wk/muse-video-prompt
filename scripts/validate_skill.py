@@ -4,12 +4,17 @@
 Checks:
 - required files exist
 - SKILL.md has valid frontmatter and a valid name / description
+- VERSION is valid SemVer and matches CHANGELOG.md
+- required chapters and local references exist
+- README does not contain unresolved placeholders
 - Markdown code fences are balanced in every Markdown file
+- scripts/prompt_lint.py passes its built-in self-test
 """
 
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -18,10 +23,38 @@ REQUIRED_FILES = [
     "SKILL.md",
     "README.md",
     "LICENSE",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "VERSION",
     "references/templates.md",
     "references/iteration.md",
+    "references/continuity-ledger.md",
+    "references/qa-rubric.md",
+    "scripts/validate_skill.py",
+    "scripts/prompt_lint.py",
 ]
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
+LOCAL_REF_RE = re.compile(r"(?:references/[A-Za-z0-9._-]+\.md|scripts/[A-Za-z0-9._-]+\.py)")
+PLACEHOLDER_RE = re.compile(r"<\s*[^<>\n]{1,80}\s*>|YOUR_[A-Z_]{2,}")
+REQUIRED_SKILL_SECTIONS = [
+    "## 交付原则",
+    "## 快速路由",
+    "## 工作流",
+    "#### 图生视频（I2V）",
+    "#### 首尾帧过渡",
+    "#### 多镜头",
+    "### 6. 自检清单",
+    "### 7. 输出格式",
+    "### 8. 改稿协议",
+]
+REQUIRED_SKILL_TERMS = [
+    "prompt_lint.py",
+    "continuity-ledger.md",
+    "qa-rubric.md",
+    "首尾帧",
+    "连续性账本",
+]
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, str], list[str]]:
@@ -77,6 +110,79 @@ def check_fences(path: Path, text: str) -> list[str]:
     return errors
 
 
+def check_version(errors: list[str], warnings: list[str]) -> str:
+    version_path = ROOT / "VERSION"
+    if not version_path.is_file():
+        return ""
+    version = version_path.read_text(encoding="utf-8").strip()
+    if not VERSION_RE.fullmatch(version):
+        errors.append(f"VERSION: '{version}' is not valid SemVer (expected MAJOR.MINOR.PATCH)")
+        return version
+
+    changelog_path = ROOT / "CHANGELOG.md"
+    if changelog_path.is_file():
+        changelog = changelog_path.read_text(encoding="utf-8")
+        if f"## [{version}]" not in changelog:
+            errors.append(f"CHANGELOG.md: missing '## [{version}]' entry for VERSION")
+
+    readme_path = ROOT / "README.md"
+    if readme_path.is_file():
+        readme = readme_path.read_text(encoding="utf-8")
+        if f"version-{version}" not in readme and f"v{version}" not in readme:
+            warnings.append(f"README.md: version {version} is not mentioned")
+
+    print(f"version: {version}")
+    return version
+
+
+def check_skill_structure(skill_text: str, errors: list[str]) -> None:
+    for heading in REQUIRED_SKILL_SECTIONS:
+        if heading not in skill_text:
+            errors.append(f"SKILL.md: missing required section '{heading}'")
+    for term in REQUIRED_SKILL_TERMS:
+        if term not in skill_text:
+            errors.append(f"SKILL.md: missing required reference or concept '{term}'")
+
+    for match in sorted(set(LOCAL_REF_RE.findall(skill_text))):
+        if not (ROOT / match).is_file():
+            errors.append(f"SKILL.md: local reference does not exist: {match}")
+
+    templates_path = ROOT / "references" / "templates.md"
+    if templates_path.is_file():
+        templates = templates_path.read_text(encoding="utf-8")
+        for number in range(1, 11):
+            if f"## {number}." not in templates:
+                errors.append(f"references/templates.md: missing numbered template section {number}")
+
+
+def check_readme_placeholders(readme_text: str, errors: list[str]) -> None:
+    if PLACEHOLDER_RE.search(readme_text):
+        errors.append("README.md: unresolved placeholder or template token found")
+
+
+def check_prompt_lint(errors: list[str]) -> None:
+    lint_path = ROOT / "scripts" / "prompt_lint.py"
+    if not lint_path.is_file():
+        return
+    try:
+        result = subprocess.run(
+            [sys.executable, str(lint_path), "--self-test"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        errors.append(f"scripts/prompt_lint.py self-test could not run: {exc}")
+        return
+    if result.returncode != 0:
+        detail = (result.stderr or result.stdout or "").strip().splitlines()
+        first = detail[0] if detail else f"exit code {result.returncode}"
+        errors.append(f"scripts/prompt_lint.py self-test failed: {first}")
+    else:
+        print("prompt_lint self-test: passed")
+
+
 def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
@@ -85,9 +191,12 @@ def main() -> int:
         if not (ROOT / rel).is_file():
             errors.append(f"missing required file: {rel}")
 
+    version = check_version(errors, warnings)
+
     skill_path = ROOT / "SKILL.md"
     if skill_path.is_file():
-        frontmatter, fm_errors = parse_frontmatter(skill_path.read_text(encoding="utf-8"))
+        skill_text = skill_path.read_text(encoding="utf-8")
+        frontmatter, fm_errors = parse_frontmatter(skill_text)
         errors.extend(fm_errors)
 
         name = frontmatter.get("name", "")
@@ -112,6 +221,11 @@ def main() -> int:
 
         print(f"frontmatter: name={name or '(missing)'}")
         print(f"frontmatter: description={len(description)} characters")
+        check_skill_structure(skill_text, errors)
+
+    readme_path = ROOT / "README.md"
+    if readme_path.is_file():
+        check_readme_placeholders(readme_path.read_text(encoding="utf-8"), errors)
 
     markdown_files = sorted(ROOT.rglob("*.md"))
     if not markdown_files:
@@ -120,6 +234,8 @@ def main() -> int:
     for path in markdown_files:
         text = path.read_text(encoding="utf-8")
         errors.extend(check_fences(path, text))
+
+    check_prompt_lint(errors)
 
     print(f"markdown files checked: {len(markdown_files)}")
     print(f"required files present: {sum((ROOT / rel).is_file() for rel in REQUIRED_FILES)}/{len(REQUIRED_FILES)}")
